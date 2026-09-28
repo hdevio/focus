@@ -1,0 +1,67 @@
+#include <sqlite3.h>
+#include <sys/stat.h>
+#include <stdio.h>
+#include "database.h"
+
+
+
+int database_init()
+{
+
+	char *db_name = DATABASE_NAME;
+	sqlite3 *db;
+	char *error_message;
+	struct stat buffer;
+
+
+	//int result = sqlite3_open("focus.db", &db);
+
+	if(stat(db_name, &buffer ) == -1)
+	{
+
+		
+		int result = sqlite3_open(db_name, &db);
+
+		if(result != SQLITE_OK)
+		{
+
+			fprintf(stderr, "Cannot open database: %s\n", sqlite3_errmsg(db));
+        	sqlite3_close(db);
+        
+        	return 1;
+
+
+		}
+
+		//printf("DATABASE CREATE\n" );
+
+		char *sql = "CREATE TABLE groups (group_Id INTEGER PRIMARY KEY AUTOINCREMENT, group_name VARCHAR(150) not null );"
+					"CREATE TABLE group_urls (group_url_Id INTEGER PRIMARY KEY AUTOINCREMENT, url VARCHAR(350) not null, group_Id INT not null );";
+
+	
+
+		sqlite3_exec(db, sql, 0, 0, &error_message );
+
+		if(result != SQLITE_OK)
+		{
+
+			fprintf(stderr, "error creating tables: %s\n", error_message);
+			sqlite3_free(error_message);
+			sqlite3_close(db);
+
+
+			return 1;
+
+
+		}
+
+
+		sqlite3_close(db);
+
+
+	}
+
+
+
+	return 0;
+}
