@@ -14,8 +14,6 @@ int database_init()
 	struct stat buffer;
 
 
-	//int result = sqlite3_open("focus.db", &db);
-
 	if(stat(db_name, &buffer ) == -1)
 	{
 
