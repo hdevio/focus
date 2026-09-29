@@ -4,19 +4,19 @@
 #include <sqlite3.h>
 #include <sys/stat.h>
 #include "database.h"
-#include <getopt.h>
-#include "subcommand_handlers.h"
+#include "arg_parser.h"
+
 
 
 int main(int argc, char *argv[])
 {	
-	
 
-	database_init();
+	
+	// database_init();
 
 	char *command = argv[1];
 	
-	if(strcmp(command, "create-group") == 0)
+	if(strcmp(command, "group") == 0)
 	{
 
 		handle_group(argc -1, argv +1);
@@ -24,20 +24,23 @@ int main(int argc, char *argv[])
 
 
 
-	}else if(strcmp(command, "remove-group") == 0)
+	}else if(strcmp(command, "domain") == 0)
 	{
 
-		printf("remove group" );
+		handle_domain(argc -1, argv +1);
 
 
-	}else if(strcmp(command, "add-url") == 0)
+	}else if(strcmp(command, "session") == 0)
 	{
 
-		printf("URL: %s\n GROUP: %s\n", argv[2], argv[3]);
-
+		
+		printf("Handle session");
 
 
 	}
+
+	
+
 
 
 	return 0;
