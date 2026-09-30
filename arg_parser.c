@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <curl/curl.h>
+#include <string.h>
 
 
 
@@ -45,8 +46,89 @@ int validate_url(char *url)
 
 int handle_group(int argc, char **argv)
 {
-	printf("SUBCOMMAND: %s\n", argv[1]);
-	printf("%s\n", argv[2] );
+
+	if(argc > 4)
+	{
+
+		printf("Too many args");
+
+		return -1;
+
+
+	}
+	char *action = NULL;
+	char *first_action_value = NULL;
+	char *second_action_value = NULL; 
+
+	action = argv[1];
+	first_action_value = argv[2];
+	second_action_value = argv[3];
+
+	//validate input
+
+	if(action == NULL){
+
+		printf("action empty\n");
+
+		return -1;
+	}
+	if (first_action_value == NULL && strcmp(action, "help") != 0)
+	{
+		printf("action value missings\n");
+
+		return -1;
+	}
+
+	if(strcmp(action, "edit") == 0 && second_action_value == NULL)
+	{
+
+		printf("missing new value");
+		return -1;
+
+	}
+
+	
+
+	//parse subcommand
+	if(strcmp(action, "add") == 0)
+	{
+
+		printf("ACTION: %s. Action VAL: %s\n ", action, first_action_value);
+
+
+	}else if(strcmp(action, "remove") == 0)
+	{
+
+
+		printf("ACTION: %s. Action VAL: %s\n ", action, first_action_value);
+
+
+	}else if(strcmp(action, "edit") == 0 && second_action_value != NULL)
+	{
+
+		printf("ACTION: %s\n ", action);
+		printf("OG Action VAL: %s\n ", first_action_value);
+		printf("NEW Action VAL: %s\n ", second_action_value);
+
+
+	} else if(strcmp(action, "read") == 0)
+	{
+
+
+		printf("read groups");
+
+	} 
+
+	else if(strcmp(action, "help") == 0)
+	{
+
+
+		printf("HELP SECTION\n");
+
+	}
+
+
+
 
 
 

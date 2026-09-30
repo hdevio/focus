@@ -37,6 +37,18 @@ int main(int argc, char *argv[])
 		printf("Handle session");
 
 
+	} else if((strcmp(command, "help") == 0) || (strcmp(command, "-h") == 0) || (strcmp(command, "--help") == 0)  )
+	{	
+
+		printf("Focus has three main commands:\n\n   group: managing blocking groups\n   domain: managing url domains assigned to a group\n   session: managing blocking sessions\n");
+		printf("\n");
+		printf("Use 'focus <command> help' for actions that can be used for each subcommand.\n");
+
+	}else{
+
+		printf("focus: '%s' is not a focus command. See 'focus help' or 'focus --help' or 'focus -h'.\n", command);
+
+
 	}
 
 	
