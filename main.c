@@ -12,7 +12,7 @@ int main(int argc, char *argv[])
 {	
 
 	
-	// database_init();
+	database_init();
 
 	char *command = argv[1];
 	

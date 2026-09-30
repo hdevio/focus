@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <curl/curl.h>
 #include <string.h>
+#include "database.h"
 
 
 
@@ -72,7 +73,7 @@ int handle_group(int argc, char **argv)
 
 		return -1;
 	}
-	if (first_action_value == NULL && strcmp(action, "help") != 0)
+	if (first_action_value == NULL && strcmp(action, "help") != 0 && strcmp(action, "read") != 0)
 	{
 		printf("action value missings\n");
 
@@ -115,7 +116,7 @@ int handle_group(int argc, char **argv)
 	{
 
 
-		printf("read groups");
+		read_all_groups();
 
 	} 
 
