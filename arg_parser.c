@@ -2,7 +2,7 @@
 #include <curl/curl.h>
 #include <string.h>
 #include "database.h"
-
+#include <stdlib.h>
 
 
 
@@ -93,8 +93,19 @@ int handle_group(int argc, char **argv)
 	//parse subcommand
 	if(strcmp(action, "add") == 0)
 	{
+        
+		int result = read_group(first_action_value);
+		 
 
-		printf("ACTION: %s. Action VAL: %s\n ", action, first_action_value);
+		if(result)
+		{
+
+			printf("ALREADY A GROUP NAME: %d", result);
+
+
+		}
+		
+		
 
 
 	}else if(strcmp(action, "remove") == 0)

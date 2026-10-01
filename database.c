@@ -33,7 +33,7 @@ int database_init()
 
 		//printf("DATABASE CREATE\n" );
 
-		char *sql = "CREATE TABLE groups (group_Id INTEGER PRIMARY KEY AUTOINCREMENT, group_name VARCHAR(150) not null );"
+		char *sql = "CREATE TABLE groups (group_Id INTEGER PRIMARY KEY AUTOINCREMENT, group_name VARCHAR(150) not null UNIQUE );"
 					"CREATE TABLE group_urls (group_url_Id INTEGER PRIMARY KEY AUTOINCREMENT, url VARCHAR(350) not null, group_Id INT not null );";
 
 	
@@ -84,8 +84,6 @@ int db_results(void *data, int column_count, char **row_value,
 
 
 
-
-
 int read_all_groups()
 {
 
@@ -123,7 +121,7 @@ int read_all_groups()
 	if(result != SQLITE_OK)
 	{
 
-		fprintf(stderr, "Error creating tables: %s\n", error_message);
+		fprintf(stderr, "Error returning results %s\n", error_message);
 		sqlite3_free(error_message);
 		sqlite3_close(db);
 
@@ -137,6 +135,64 @@ int read_all_groups()
 
 
 	return 0;
+
+
+
+}
+
+
+int read_group(char *group_name)
+{	
+
+
+	char *db_name = DATABASE_NAME;
+	sqlite3 *db;
+	char *error_message;
+	sqlite3_stmt *statement;
+
+	int result = sqlite3_open(db_name, &db);
+
+	if(result != SQLITE_OK)
+	{
+
+
+		fprintf(stderr, "Cannot open database: %s\n", sqlite3_errmsg(db));
+        sqlite3_close(db);
+        
+        return 1;
+
+
+
+	}
+
+	char *sql = "SELECT * FROM groups WHERE group_name = ?;";
+
+	result = sqlite3_prepare_v2(db, sql, -1, &statement, 0);
+
+	if (result == SQLITE_OK) {
+        
+        sqlite3_bind_text(statement, 1, group_name, -1, SQLITE_TRANSIENT);
+    } else {
+        
+        fprintf(stderr, "Failed to execute statement: %s\n", sqlite3_errmsg(db));
+    }
+    
+    int step = sqlite3_step(statement);
+
+	//I'm only interested whether the group name is already in the table and if it is,
+	//all I need is the id. I can then use the id to check if there's a result or not
+	//for the INSERT(add) step. It can also be used for the UPDATE(edit) and DELETE(remove) steps.
+	//
+	//I think a struct would be overkill at this stage.
+    if(step == SQLITE_ROW)
+    {
+    	return sqlite3_column_int(statement, 0);
+    
+
+    }
+
+    sqlite3_finalize(statement);
+    sqlite3_close(db);
 
 
 
