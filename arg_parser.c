@@ -124,9 +124,28 @@ int handle_group(int argc, char **argv)
 	}else if(strcmp(action, "edit") == 0 && second_action_value != NULL)
 	{
 
-		printf("ACTION: %s\n ", action);
-		printf("OG Action VAL: %s\n ", first_action_value);
-		printf("NEW Action VAL: %s\n ", second_action_value);
+		
+		int result = read_group(first_action_value);
+		 
+
+		if(result)
+		{
+
+			
+			edit_group(result, second_action_value);
+
+
+		}else
+		{
+
+			
+
+			printf("Group doesn't exist. Use 'focus add <group_name>' to add a new group.\n");
+			exit(0);
+		}
+
+
+
 
 
 	} else if(strcmp(action, "read") == 0)
