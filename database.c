@@ -141,7 +141,9 @@ int read_all_groups()
 
 }
 
-
+//TODO: refactor these functions to be able to receive a table name. The operations will be more or less identical
+//when working with a domain.
+//
 int read_group(char *group_name)
 {	
 
@@ -242,6 +244,7 @@ int add_group(char *group_name)
 	{
 
 		fprintf(stdout, "%s group created successfully\n", group_name);
+		sqlite3_close(db);
 
 	}
 
@@ -300,7 +303,7 @@ int edit_group(int group_id, char *new_group_name)
 	{
 
 		fprintf(stdout, "%s group updated successfully\n", new_group_name);
-
+		sqlite3_close(db);
 	}
 
 
@@ -314,4 +317,60 @@ int edit_group(int group_id, char *new_group_name)
 
 }
 
+int remove_group(int group_id)
+{
 
+
+	char *db_name = DATABASE_NAME;
+	sqlite3 *db;
+	char *error_message;
+
+
+	int result = sqlite3_open(db_name, &db);
+
+	if(result != SQLITE_OK)
+	{
+
+
+		fprintf(stderr, "Cannot open database: %s\n", sqlite3_errmsg(db));
+        sqlite3_close(db);
+        
+        return 1;
+
+
+
+	}
+
+	char sql[150];
+	snprintf(sql, sizeof(sql), "DELETE FROM groups WHERE group_Id = %d;",group_id);
+
+	//printf("%s\n", sql);
+
+
+	result = sqlite3_exec(db, sql, 0, 0, &error_message);
+
+
+	if(result != SQLITE_OK)
+	{
+
+		fprintf(stderr, "Error deleting group %s\n", error_message);
+		sqlite3_free(error_message);
+		sqlite3_close(db);
+
+	}else
+	{
+
+		fprintf(stdout, "group deleted successfully\n");
+		sqlite3_close(db);
+	}
+
+
+	sqlite3_close(db);
+
+
+	return 0;
+
+
+
+
+}
