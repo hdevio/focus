@@ -5,6 +5,7 @@ int db_results(void *data, int column_count, char **row_value,
                     char **column_name);
 int read_all_groups();
 int read_group(char *group_name);
+int add_group(char *group_name);
 
 
 

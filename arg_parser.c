@@ -100,8 +100,14 @@ int handle_group(int argc, char **argv)
 		if(result)
 		{
 
-			printf("ALREADY A GROUP NAME: %d", result);
+			printf("Group name already in use\n");
+			exit(0);
 
+
+		}else
+		{
+
+			add_group(first_action_value);
 
 		}
 		
