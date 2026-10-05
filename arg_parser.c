@@ -4,6 +4,7 @@
 #include "database.h"
 #include <stdlib.h>
 #include "groups.h"
+#include "domains.h"
 
 
 // 
@@ -30,12 +31,12 @@ int validate_url(char *url)
 	if(result == CURLE_OK)
 	{
 
-		printf("Valid\n" );
+		return 0;
 
 	}else
 	{
 
-		printf("Not Valid\n");
+		return -1;
 
 	}
 
@@ -83,7 +84,7 @@ int handle_group(int argc, char **argv)
 	if(strcmp(action, "edit") == 0 && second_action_value == NULL)
 	{
 
-		printf("missing new value");
+		printf("missing new value\n");
 		return -1;
 
 	}
@@ -192,9 +193,193 @@ int handle_domain(int argc, char **argv)
 {
 
 
-	printf("SUBCOMMAND: %s\n", argv[1]);
-	printf("%s\n", argv[2] );
-	printf("%s\n", argv[3]);
+	if(argc > 5)
+	{
+
+		printf("Too many args\n");
+
+		return -1;
+
+
+	}
+	char *action = NULL;
+	char *group_name = NULL;
+	char *first_action_value = NULL;
+	char *second_action_value = NULL;
+	 
+
+	action = argv[1];
+	group_name = argv[2];
+	first_action_value = argv[3];
+	second_action_value = argv[4];
+
+
+	if(action == NULL){
+
+		printf("action empty\n");
+
+		return -1;
+	}
+
+	if(group_name == NULL){
+
+		printf("group name empty\n");
+
+		return -1;
+
+	}
+
+	if (first_action_value == NULL && strcmp(action, "help") != 0 && strcmp(action, "read") != 0)
+	{
+		printf("action value missings\n");
+
+		return -1;
+	}
+
+	if(strcmp(action, "edit") == 0 && second_action_value == NULL)
+	{
+
+		printf("missing new value\n");
+		return -1;
+
+	}
+
+
+
+	//parse subcommand
+	if(strcmp(action, "add") == 0)
+	{
+        
+		int group_id = read_group(group_name);
+		
+
+		if(!group_id)
+		{
+
+			printf("Group doesn't exist. Use 'focus add <group_name>' to add a new group.\n");
+			exit(0);
+
+		}
+
+
+		int is_valid = validate_url(first_action_value);
+
+		if(is_valid != 0)
+		{
+
+			printf("Not valid URL\n");
+			exit(0);
+
+
+		}
+
+		int group_url = read_group_domain(first_action_value, group_id);
+
+		
+
+		if(group_url)
+		{
+
+			printf("Domain is already in the group\n");
+			exit(0);
+
+		}
+
+		add_domain(first_action_value, group_id);
+		 
+
+
+		
+		
+	}else if(strcmp(action, "remove") == 0)
+	{
+
+		// int result = read_group(first_action_value);
+
+		// if(result)
+		// {
+
+			
+		// 	remove_group(result);
+
+
+		// }else
+		// {
+
+			
+
+		// 	printf("Group doesn't exist. Use 'focus add <group_name>' to add a new group.\n");
+		// 	exit(0);
+		// }
+
+		
+
+
+	}else if(strcmp(action, "edit") == 0 && second_action_value != NULL)
+	{
+
+		
+		// int result = read_group(first_action_value);
+		 
+
+		// if(result)
+		// {
+
+			
+		// 	edit_group(result, second_action_value);
+
+
+		// }else
+		// {
+
+			
+
+		// 	printf("Group doesn't exist. Use 'focus add <group_name>' to add a new group.\n");
+		// 	exit(0);
+		// }
+
+
+
+
+
+	} else if(strcmp(action, "read") == 0)
+	{
+
+
+		//read_all_groups();
+
+
+		int group_id = read_group(group_name);
+		// printf("%d\n", group_id);
+		if(group_id)
+		{
+
+
+			read_all_group_domains(group_id);
+
+		}else{
+
+
+			printf("Group doesn't exist. Use 'focus add <group_name>' to add a new group.\n");
+			exit(0);
+
+		}
+		
+
+	} 
+
+	else if(strcmp(action, "help") == 0)
+	{
+
+
+		printf("HELP SECTION\n");
+
+	}
+
+
+
+
+
 }
 
 

@@ -66,4 +66,18 @@ int database_init()
 }
 
 
+int db_results(void *data, int column_count, char **row_value, 
+                    char **column_name) {
+   
+    
+    for (int i = 0; i < column_count; i++) {
 
+        printf("%s = %s\n", column_name[i], row_value[i] ? row_value[i] : "NULL");
+        //printf("|  %s\n| %s  ", column_name[i], row_value[i]);
+        
+    }
+    
+    printf("\n");
+    
+    return 0;
+}

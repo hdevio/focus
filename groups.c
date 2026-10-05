@@ -3,22 +3,6 @@
 #include <sqlite3.h> 
 
 
-int db_results(void *data, int column_count, char **row_value, 
-                    char **column_name) {
-   
-    
-    for (int i = 0; i < column_count; i++) {
-
-        printf("%s = %s\n", column_name[i], row_value[i] ? row_value[i] : "NULL");
-        //printf("|  %s\n| %s  ", column_name[i], row_value[i]);
-        
-    }
-    
-    printf("\n");
-    
-    return 0;
-}
-
 
 
 int read_all_groups()
@@ -77,9 +61,7 @@ int read_all_groups()
 
 }
 
-//TODO: refactor these functions to be able to receive a table name. The operations will be more or less identical
-//when working with a domain.
-//
+
 int read_group(char *group_name)
 {	
 
