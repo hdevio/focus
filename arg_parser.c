@@ -294,23 +294,25 @@ int handle_domain(int argc, char **argv)
 	}else if(strcmp(action, "remove") == 0)
 	{
 
-		// int result = read_group(first_action_value);
-
-		// if(result)
-		// {
-
-			
-		// 	remove_group(result);
 
 
-		// }else
-		// {
+		int group_id = read_group(group_name);
+		
 
-			
+		if(!group_id)
+		{
 
-		// 	printf("Group doesn't exist. Use 'focus add <group_name>' to add a new group.\n");
-		// 	exit(0);
-		// }
+			printf("Group doesn't exist. Use 'focus add <group_name>' to add a new group.\n");
+			exit(0);
+
+		}
+
+
+
+		int group_url = read_group_domain(first_action_value, group_id);
+
+		remove_domain(group_url);
+
 
 		
 
@@ -318,25 +320,33 @@ int handle_domain(int argc, char **argv)
 	}else if(strcmp(action, "edit") == 0 && second_action_value != NULL)
 	{
 
+		int group_id = read_group(group_name);
 		
-		// int result = read_group(first_action_value);
-		 
 
-		// if(result)
-		// {
+		if(!group_id)
+		{
 
-			
-		// 	edit_group(result, second_action_value);
+			printf("Group doesn't exist. Use 'focus add <group_name>' to add a new group.\n");
+			exit(0);
+
+		}
+
+		int group_url = read_group_domain(first_action_value, group_id);
+
+		
+
+		int is_valid = validate_url(second_action_value);
+
+		if(is_valid != 0)
+		{
+
+			printf("Not valid URL\n");
+			exit(0);
 
 
-		// }else
-		// {
+		}
 
-			
-
-		// 	printf("Group doesn't exist. Use 'focus add <group_name>' to add a new group.\n");
-		// 	exit(0);
-		// }
+		edit_domain(group_url, second_action_value);
 
 
 

@@ -177,3 +177,120 @@ int add_domain(char *domain_name, int group_id)
 
 
 }
+
+
+int remove_domain(int group_url_id)
+{
+
+
+	char *db_name = DATABASE_NAME;
+	sqlite3 *db;
+	char *error_message;
+
+
+	int result = sqlite3_open(db_name, &db);
+
+	if(result != SQLITE_OK)
+	{
+
+
+		fprintf(stderr, "Cannot open database: %s\n", sqlite3_errmsg(db));
+        sqlite3_close(db);
+        
+        return 1;
+
+
+
+	}
+
+	char sql[150];
+	snprintf(sql, sizeof(sql), "DELETE FROM group_urls WHERE group_url_Id = %d;",group_url_id);
+
+	//printf("%s\n", sql);
+
+
+	result = sqlite3_exec(db, sql, 0, 0, &error_message);
+
+
+	if(result != SQLITE_OK)
+	{
+
+		fprintf(stderr, "Error deleting domain %s\n", error_message);
+		sqlite3_free(error_message);
+		sqlite3_close(db);
+
+	}else
+	{
+
+		fprintf(stdout, "domain deleted from group successfully\n");
+		sqlite3_close(db);
+	}
+
+
+	sqlite3_close(db);
+
+
+	return 0;
+
+
+
+
+}
+
+int edit_domain(int group_url_id, char *new_url)
+{
+
+
+	char *db_name = DATABASE_NAME;
+	sqlite3 *db;
+	char *error_message;
+
+
+	int result = sqlite3_open(db_name, &db);
+
+	if(result != SQLITE_OK)
+	{
+
+
+		fprintf(stderr, "Cannot open database: %s\n", sqlite3_errmsg(db));
+        sqlite3_close(db);
+        
+        return 1;
+
+
+
+	}
+
+	char sql[150];
+	snprintf(sql, sizeof(sql), "UPDATE group_urls SET url = '%s' WHERE group_url_Id = %d;",new_url, group_url_id);
+
+	//printf("%s\n", sql);
+
+
+	result = sqlite3_exec(db, sql, 0, 0, &error_message);
+
+
+	if(result != SQLITE_OK)
+	{
+
+		fprintf(stderr, "Error updating group %s\n", error_message);
+		sqlite3_free(error_message);
+		sqlite3_close(db);
+
+	}else
+	{
+
+		fprintf(stdout, "%s domain updated successfully\n", new_url);
+		sqlite3_close(db);
+	}
+
+
+	sqlite3_close(db);
+
+
+	return 0;
+
+
+
+
+}
