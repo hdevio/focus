@@ -42,6 +42,7 @@ int main(int argc, char *argv[])
 
 		printf("Focus has three main commands:\n\n   group: managing blocking groups\n   domain: managing url domains assigned to a group\n   session: managing blocking sessions\n");
 		printf("\n");
+		printf("Focus is based on positional arguments. ");
 		printf("Use 'focus <command> help' for actions that can be used for each subcommand.\n");
 
 	}else{

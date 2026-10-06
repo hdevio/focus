@@ -178,7 +178,7 @@ int handle_group(int argc, char **argv)
 	{
 
 
-		printf("HELP SECTION\n");
+		printf("The group subcommand has four main actions:\n\n    add: adds a new group to the database. E.g. focus group add <group_name>\n    remove: remove a group from the database. E.g. focus group remove <group_name>\n    read: reads all groups in the database. E.g. focus group read\n    edit: edit an existing group name. E.g. focus group edit <current group name> <new group name>\n");
 
 	}
 
