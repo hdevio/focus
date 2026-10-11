@@ -5,6 +5,14 @@
 #include <stdlib.h>
 #include "groups.h"
 #include "domains.h"
+#include "../ipc/libfocus.h"
+
+#include <sys/un.h>
+#include <sys/socket.h>
+#include <errno.h>
+#include <unistd.h>
+#include <stdint.h>
+
 
 
 // 
@@ -392,4 +400,81 @@ int handle_domain(int argc, char **argv)
 
 }
 
+
+int handle_session(int argc, char **argv)
+{
+
+
+
+	int socket_fd;
+	struct sockaddr_un addr;
+	ssize_t bytes;
+	//char buffer[100] = "this is a test message";
+	//uint8_t buffer[15] ={VERSION, SUBCMD_SESSION, SESSION_OPT_START,0, 's', 'o', 'c', 'i', 'a', 'l','s', '\0'};
+	uint8_t buffer[19] ={VERSION, SUBCMD_SESSION, SESSION_OPT_STOP,0, 's', 'o', 'c', 'i', 'a', 'l','s', '|', 'm', 'i' ,'n', '\0'};
+
+	buffer[3] = sizeof(buffer);
+
+	// printf("%d", buffer[3]);
+
+	socket_fd = socket(AF_UNIX, SOCK_STREAM, 0);
+
+	if(  socket_fd== -1)
+	{
+
+		printf("error obtaining socket");
+		exit(-1);
+
+
+	}
+
+	memset(&addr, 0, sizeof(struct sockaddr_un));
+	addr.sun_family = AF_UNIX;
+	strncpy(addr.sun_path, SOCK_PATH, sizeof(addr.sun_path) -1);
+
+
+	if(connect(socket_fd, (struct sockaddr*)&addr, sizeof(struct sockaddr_un)) == -1)
+	{
+		printf("error connecting to the server");
+		exit(-1);
+
+
+	}
+
+	write(socket_fd, buffer, sizeof(buffer));
+
+
+
+	return 0;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
 

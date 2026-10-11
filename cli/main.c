@@ -34,7 +34,10 @@ int main(int argc, char *argv[])
 	{
 
 		
-		printf("Handle session");
+		//printf("Handle session");
+
+		handle_session(argc -1, argv +1);
+
 
 
 	} else if((strcmp(command, "help") == 0) || (strcmp(command, "-h") == 0) || (strcmp(command, "--help") == 0)  )
