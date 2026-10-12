@@ -6,7 +6,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <stdint.h>
-#include "libfocus.h"
+#include "protocol.h"
 
 
 int main()
@@ -14,8 +14,9 @@ int main()
 	int socket_fd, client_fd;
 	struct sockaddr_un addr;
 	ssize_t bytes;
-	//char buffer[100];
-	uint8_t buffer[19];
+	uint8_t buffer[MAX_PACKET_SIZE];
+
+
 
 	socket_fd = socket(AF_UNIX, SOCK_STREAM, 0);
 	if( socket_fd == -1)
@@ -57,11 +58,8 @@ int main()
 
 	client_fd = accept(socket_fd, NULL, NULL);
 
-	struct focus_message my_msg;
 
-
-
-
+	//Main loop
 
 	while(1)
 	{
@@ -75,137 +73,39 @@ int main()
 	}
 
 
-	if(buffer[0] != VERSION)
-	{
+	//handle message
 
-		printf("VERSION error\n");
-		exit(-1);
+	struct focus_message *my_msg = malloc(sizeof(struct focus_message));
 
-
-
-	}
-
-	my_msg.version = buffer[0];
+	deserializer(buffer, my_msg);
 
 
-	if(buffer[1] != SUBCMD_SESSION)
-	{
+	printf("Protocol v: %d\n", my_msg->version);
+	printf("type: %d\n", my_msg->type);
 
+	printf("option: %d\n", my_msg->option);
 
-		printf("SUBCMD error\n");
-		exit(-1);
-
-	}
-
-	my_msg.type = buffer[1];
-
-	if(buffer[2] > 0x02)
-	{
-
-		printf("Option error\n");
-		exit(-1);
-
-
-	}
+	printf("packet len: %d\n", my_msg->packet_len);
 
 
 
-
-	my_msg.option = buffer[2];
-
-	my_msg.packet_len =  buffer[3]; 
-
-
-	
-	int data_len = 0;
-
-
-	for(int i = 4; i < my_msg.packet_len; i++)
-	{	
-
-		//need to then do an inner loop to assign the elements to the data pointer in 
-		//the struct
-		// printf("Outer loop: %d\n", i);
-
-
-		
-
-		if(buffer[i] == '\0')
-		{
-			break;
-
-		}
-		data_len += 1;
-
-
-
-	}
-
-
-
-
-	my_msg.data = malloc(sizeof(char) * data_len);
-
-
-
-	for(int i = 4, j = 0; j < data_len; i++, j++)
-	{	
-
-		
-		my_msg.data[j] = buffer[i];
-
-		
-		// if(buffer[i] == '|')
-		// {
-		// 	// _offset++;
-		// 	// j = 0;
-		// 	break;
-
-		// }else{
-
-
-		// 	my_msg.block_data.group_name[j] = buffer[i];
-
-
-		// }
-
-	
-
-
-
-	}
-
-
-	
-
-
-
-	
-
-	// my_msg.data[0] = buffer[4];
-	// my_msg.data[1] = buffer[5];
-
-	printf("Protocol v: %d\n", my_msg.version);
-	printf("type: %d\n", my_msg.type);
-
-	printf("option: %d\n", my_msg.option);
-
-	printf("packet len: %d\n", my_msg.packet_len);
-
-
-
-	for (int i = 0; i < data_len; ++i)
+	for (int i = 0; i < my_msg->data_len; ++i)
 	{
 			
-		printf("data element:%d %c\n", i, my_msg.data[i]);
+		printf("data:%d %c\n", i, my_msg->data[i]);
 
 
 
 
 	}
 
+	printf("data len: %d\n", my_msg->data_len);
 
 
+	free(my_msg);
+
+
+	
 
 
 

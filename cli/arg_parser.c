@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include "groups.h"
 #include "domains.h"
-#include "../ipc/libfocus.h"
+#include "../ipc/protocol.h"
 
 #include <sys/un.h>
 #include <sys/socket.h>
@@ -411,11 +411,11 @@ int handle_session(int argc, char **argv)
 	ssize_t bytes;
 	//char buffer[100] = "this is a test message";
 	//uint8_t buffer[15] ={VERSION, SUBCMD_SESSION, SESSION_OPT_START,0, 's', 'o', 'c', 'i', 'a', 'l','s', '\0'};
-	uint8_t buffer[19] ={VERSION, SUBCMD_SESSION, SESSION_OPT_STOP,0, 's', 'o', 'c', 'i', 'a', 'l','s', '|', 'm', 'i' ,'n', '\0'};
+	uint8_t buffer[26] ={VERSION, SUBCMD_SESSION, SESSION_OPT_STOP,0, 's', 'o', 'c', 'i', 'a', 'l','s', '|', 'm', 'i' ,'n', 'u' , 't', 'e','s','|', 1,0, 0 , PACKET_TERMINATED, '\0'};
 
 	buffer[3] = sizeof(buffer);
 
-	// printf("%d", buffer[3]);
+	printf("%d", buffer[3]);
 
 	socket_fd = socket(AF_UNIX, SOCK_STREAM, 0);
 
