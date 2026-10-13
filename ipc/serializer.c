@@ -110,3 +110,64 @@ void deserializer(uint8_t buffer[MAX_PACKET_SIZE], struct focus_message *message
 
 
 }
+
+
+void serializer(uint8_t buffer[MAX_PACKET_SIZE], struct focus_message *message)
+{
+
+	if(message->version != VERSION)
+	{
+
+		printf("VERSION error\n");
+		exit(-1);
+
+
+
+	}
+
+	buffer[0] = message->version;
+
+
+
+	if(message->type != SUBCMD_SESSION)
+	{
+
+
+		printf("SUBCMD error\n");
+		exit(-1);
+
+	}
+
+	buffer[1] = message->type;
+
+
+	if(buffer[1] == SUBCMD_SESSION)
+	{
+		
+
+		if(message->option > 0x02)
+		{
+
+			printf("Option error\n");
+			exit(-1);
+
+
+		}
+		buffer[2] = message->option;
+
+
+	}
+
+	//TODO: Add to check packet length
+
+
+	buffer[3] = message->packet_len;
+
+	
+
+
+
+
+
+	return;
+}
