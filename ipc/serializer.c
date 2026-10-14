@@ -62,7 +62,7 @@ void deserializer(uint8_t buffer[MAX_PACKET_SIZE], struct focus_message *message
 
 	
 
-	message->data_len = 0;
+	// message->data_len = buffer[4];
 
 
 	for(int i = MIN_PACKET_SIZE; i < message->packet_len; i++)
@@ -115,6 +115,11 @@ void deserializer(uint8_t buffer[MAX_PACKET_SIZE], struct focus_message *message
 void serializer(uint8_t buffer[MAX_PACKET_SIZE], struct focus_message *message)
 {
 
+
+	buffer[3] = message->packet_len;
+
+
+
 	if(message->version != VERSION)
 	{
 
@@ -126,6 +131,7 @@ void serializer(uint8_t buffer[MAX_PACKET_SIZE], struct focus_message *message)
 	}
 
 	buffer[0] = message->version;
+	buffer[3] += 1;
 
 
 
@@ -139,7 +145,7 @@ void serializer(uint8_t buffer[MAX_PACKET_SIZE], struct focus_message *message)
 	}
 
 	buffer[1] = message->type;
-
+	buffer[3] += 1;
 
 	if(buffer[1] == SUBCMD_SESSION)
 	{
@@ -154,16 +160,52 @@ void serializer(uint8_t buffer[MAX_PACKET_SIZE], struct focus_message *message)
 
 		}
 		buffer[2] = message->option;
-
+		buffer[3] += 1;
 
 	}
 
 	//TODO: Add to check packet length
 
 
-	buffer[3] = message->packet_len;
+
+	for(int i = 0; i < MAX_PACKET_SIZE; i++ )
+	{	
+
+		if(message->data[i] == '\0')
+		{
+			break;
+		}
+
+
+		message->data_len += 1;
+
+	}
+
+	buffer[3] = buffer[3] + message->data_len;
+
+
+	buffer[4] = message->data_len;
+	buffer[3] += 1;
 
 	
+
+	for( int i = MIN_PACKET_SIZE, j = 0; j < buffer[4]; i++, j++)
+	{
+
+		buffer[i] = message->data[j];
+
+		
+
+	}
+
+
+	
+	buffer[3] += 1;
+	buffer[buffer[3]] = message->packet_terminate;
+
+
+
+
 
 
 

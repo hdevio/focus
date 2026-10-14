@@ -19,17 +19,30 @@ typedef uint8_t message_option;
 #define PACKET_TERMINATED 0xFE
 
 //
-#define MIN_PACKET_SIZE 4
-#define MAX_PACKET_SIZE 168
+#define MIN_PACKET_SIZE 5
+#define MAX_PACKET_SIZE 169
 
 
 /*	
-	----------------------------------------------------------------
-	|	   |       |	   |	   |                       |	   |
-	|  V   |   T   |   O   |  L    |     Variable Payload  |  PT   |
-	|      |       |       |       |                       |       |
-	----------------------------------------------------------------
-			4 byte header            bytes up to 163 bytes  1 byte
+									   	
+	-------------------------------------------------------------------------
+	|	   |       |	   |	   |                                |       |
+	|  V   |   T   |   O   |  L    |     Variable Payload           |  PT   |
+	|      |       |       |       |                                |       |
+	-------------------------------------------------------------------------
+			      4 byte header        bytes up to 163 bytes        1 byte
+
+
+
+	
+	--------------------------------------------------------------------------------
+	|	   |       |	   |	   |        |                              |	   |
+	|  V   |   T   |   O   |  L    |   DL   |        Variable Payload      |   PT  |
+	|      |       |       |       |        |                              |       |
+	--------------------------------------------------------------------------------
+			      5 byte header                 bytes up to 163 bytes        1 byte
+	
+
 	
 
 	The variable payload is structured as follows:
@@ -46,11 +59,10 @@ struct focus_message
 	int version;
 	subcommand_type type;
 	message_option option;
+	int data_len;
 	int packet_len;
 	char *data;
 	uint8_t packet_terminate; 
-
-	int data_len;
 };
 
 
