@@ -62,24 +62,24 @@ void deserializer(uint8_t buffer[MAX_PACKET_SIZE], struct focus_message *message
 
 	
 
-	// message->data_len = buffer[4];
+	message->data_len = buffer[4];
 
 
-	for(int i = MIN_PACKET_SIZE; i < message->packet_len; i++)
-	{	
-
-
-
-		if(buffer[i] == PACKET_TERMINATED)
-		{
-			break;
-
-		}
-		message->data_len += 1;
+	// for(int i = MIN_PACKET_SIZE; i < message->packet_len; i++)
+	// {	
 
 
 
-	}
+	// 	if(buffer[i] == PACKET_TERMINATED)
+	// 	{
+	// 		break;
+
+	// 	}
+	// 	message->data_len += 1;
+
+
+
+	// }
 
 
 
@@ -99,7 +99,16 @@ void deserializer(uint8_t buffer[MAX_PACKET_SIZE], struct focus_message *message
 	
 	}
 
+	if(buffer[message->packet_len] != PACKET_TERMINATED)
+	{
 
+		printf("packet termiate error");
+		exit(-1);
+
+
+	}
+	message->packet_terminate = buffer[message->packet_len];
+	//printf("last packet: %d\n", buffer[message->packet_len]);
 
 
 

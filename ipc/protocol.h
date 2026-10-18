@@ -43,11 +43,10 @@ typedef uint8_t message_option;
 			      5 byte header                 bytes up to 163 bytes        1 byte
 	
 
-	
 
 	The variable payload is structured as follows:
-
-
+	
+	
 
 
 

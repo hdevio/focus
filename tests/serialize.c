@@ -15,8 +15,10 @@ int main()
 
 
 	uint8_t buffer[MAX_PACKET_SIZE];
+	//uint8_t buffer_2[MAX_PACKET_SIZE];
 
-	struct focus_message *test_msg =malloc(sizeof(struct focus_message));
+	struct focus_message *test_msg = malloc(sizeof(struct focus_message));
+	struct focus_message *test_msg_2 = malloc(sizeof(struct focus_message));
 
 	test_msg->version = VERSION;
 
@@ -29,12 +31,13 @@ int main()
 	test_msg->packet_terminate = PACKET_TERMINATED;
 
 
-	char *group_name = "socials";
+	char *group_name = "gaming";
 	char *time = "minutes";
-	char *unit ="100";
+	char *unit ="1000";
 
 
-	char data[163];
+	//char data[163];
+	char data[MAX_PACKET_SIZE - MIN_PACKET_SIZE];
 
 	
 
@@ -69,10 +72,32 @@ int main()
 
 
 
+	deserializer(buffer, test_msg_2);
+
+	printf("--STRUCT--\n");
+	printf("Protocol v: %d\n", test_msg_2->version);
+	printf("type: %d\n", test_msg_2->type);
+	printf("option: %d\n", test_msg_2->option);
+	printf("PACKET LEN: %d\n", test_msg_2->packet_len);
+	printf("data len: %d\n", test_msg_2->data_len);
+	printf("--DATA ARRAY--\n");
+	for (int j = 0; j < test_msg_2->data_len; j++)
+	{
+			
+		printf("data:%d %c\n", j, test_msg_2->data[j]);
 
 
 
 
+	}
+	printf("packet terminate: %d\n", test_msg_2->packet_terminate);
+
+
+
+
+
+	free(test_msg);
+	free(test_msg_2);
 
 
 
