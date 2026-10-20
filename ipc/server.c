@@ -10,10 +10,23 @@
 #include <sys/timerfd.h>
 #include "helper.h"
 #include <sys/epoll.h>
+#include "linked-list.h"
 
 
 int main()
-{
+{	
+
+
+
+	//TODO: IF THE DAEMON CRASHES, OR THE COMPUTER IS TURNED OFF, THE LINKED LIST AND FILE DESCRIPTORS WILL BE LOST.
+	//      NEED TO ADD A START UP FUNCTION THAT CHECKS IF ANY SESSIONS HAVE EXPIRED WHILST THE MACHINE WAS OFF. 
+	//      IF ANY HAVEN'T FINISHED, I NEED TO REBUILD THE LINKED LIST WITH NEW FILE DESCRIPTORS.
+
+	Linked_List *session_manager = linked_list_init();
+
+
+
+
 	int socket_fd, client_fd;
 	struct sockaddr_un addr;
 	ssize_t bytes;
@@ -120,7 +133,7 @@ int main()
 
 
 					}
-
+					printf("\n");
 					printf("DO DATATBASE\n");
 					
 
@@ -129,7 +142,7 @@ int main()
 					int tfd = timerfd_create(CLOCK_MONOTONIC, 0);
 
 
-					tpc.it_value.tv_sec = 10;
+					tpc.it_value.tv_sec = 60;
 					tpc.it_value.tv_nsec = 0;
 					tpc.it_interval.tv_sec = 0;
 					tpc.it_interval.tv_nsec = 0;
@@ -147,32 +160,32 @@ int main()
 						exit(-1);
 
 					}
+					int session_id = rand();
+
+					prepend(session_manager, tfd, session_id );
+
+					
+					print_list(session_manager);
 
 			}
-			// else if(events[n].data.fd == tfd)
-			// {
-			// 	uint64_t expiration;
-			// 	ssize_t s = 0;
-			// 	s = read(tfd, &expiration, sizeof(expiration));
+			else if(events[n].data.fd == search_by_fd(session_manager, events[n].data.fd))
+			{	
+				int tfd = events[n].data.fd;
+				uint64_t expiration;
+				ssize_t s = 0;
+				s = read(tfd, &expiration, sizeof(expiration));
 
-			// 	if (s == sizeof(expiration)) 
-			// 	{
-	        // 		printf("Block session expired.\n");
-	    	// 	}
+				if (s == sizeof(expiration)) 
+				{
+	        		printf("Block session expired. Tfd: %d\n", tfd);
+	        		remove_by_fd(session_manager, tfd );	
+	        		close(tfd);
+	    		}
+	    		printf("Updated session list\n");
+	    		print_list(session_manager);
+	    		
 
-	    	// 	close(tfd);
 
-
-
-
-			// }
-			else
-			{		
-				//TODO: I need to define a linked list where timer file descriptors can be registered
-				// so then I can do if(events[n].data.fd == search_linked_list_function(events[n].data.fd))
-				// then handle the timerfd. Alternatively, I could have an array that keeps track.
-				int timer_event = events[n].data.fd;
-				printf("%d\n",timer_event);
 
 
 			}

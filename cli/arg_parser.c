@@ -424,7 +424,7 @@ int handle_session(int argc, char **argv)
 
 	char *group_name = "social";
 	char *time = "minutes";
-	char *unit ="5";
+	char *unit ="1";
 
 
 	char data[MAX_PACKET_SIZE - MIN_PACKET_SIZE];
