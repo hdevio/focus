@@ -65,23 +65,6 @@ void deserializer(uint8_t buffer[MAX_PACKET_SIZE], struct focus_message *message
 	message->data_len = buffer[4];
 
 
-	// for(int i = MIN_PACKET_SIZE; i < message->packet_len; i++)
-	// {	
-
-
-
-	// 	if(buffer[i] == PACKET_TERMINATED)
-	// 	{
-	// 		break;
-
-	// 	}
-	// 	message->data_len += 1;
-
-
-
-	// }
-
-
 
 
 	message->data = malloc(sizeof(char) * message->data_len);

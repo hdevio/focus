@@ -5,7 +5,8 @@
 #include <stdlib.h>
 #include "groups.h"
 #include "domains.h"
-#include "../ipc/protocol.h"
+//#include "../ipc/protocol.h"
+#include "../ipc/serializer.c"
 
 #include <sys/un.h>
 #include <sys/socket.h>
@@ -409,14 +410,33 @@ int handle_session(int argc, char **argv)
 	int socket_fd;
 	struct sockaddr_un addr;
 	ssize_t bytes;
-	//char buffer[100] = "this is a test message";
-	//uint8_t buffer[15] ={VERSION, SUBCMD_SESSION, SESSION_OPT_START,0, 's', 'o', 'c', 'i', 'a', 'l','s', '\0'};
-	uint8_t buffer[26] ={VERSION, SUBCMD_SESSION, SESSION_OPT_STOP,0, 's', 'o', 'c', 'i', 'a', 'l','s', '|', 'm', 'i' ,'n', 'u' , 't', 'e','s','|', 1,0, 0 , PACKET_TERMINATED, '\0'};
+	uint8_t buffer[MAX_PACKET_SIZE];
 
-	buffer[3] = sizeof(buffer);
+	struct focus_message *send_msg = malloc(sizeof(struct focus_message));
 
-	printf("%d", buffer[3]);
 
+	//TODO: Need to create and init function for serializer and deserializer
+	send_msg->version = VERSION;
+	send_msg->type = SUBCMD_SESSION;
+	send_msg->option = SESSION_OPT_START;
+	send_msg->packet_len = 1;
+	send_msg->packet_terminate = PACKET_TERMINATED;
+
+	char *group_name = "social";
+	char *time = "minutes";
+	char *unit ="5";
+
+
+	char data[MAX_PACKET_SIZE - MIN_PACKET_SIZE];
+	snprintf(data, sizeof(data), "%s|%s|%s", group_name, time, unit );
+
+
+	send_msg->data = data;
+
+	serializer(buffer, send_msg);
+
+
+	//build socket
 	socket_fd = socket(AF_UNIX, SOCK_STREAM, 0);
 
 	if(  socket_fd== -1)
@@ -441,8 +461,13 @@ int handle_session(int argc, char **argv)
 
 	}
 
+	
+
+
 	write(socket_fd, buffer, sizeof(buffer));
 
+
+	free(send_msg);
 
 
 	return 0;

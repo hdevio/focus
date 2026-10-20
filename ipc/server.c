@@ -7,6 +7,9 @@
 #include <unistd.h>
 #include <stdint.h>
 #include "protocol.h"
+#include <sys/timerfd.h>
+#include "helper.h"
+#include <sys/epoll.h>
 
 
 int main()
@@ -56,6 +59,190 @@ int main()
 
 	}
 
+	struct epoll_event ev, events[10];
+	int epollfd;
+
+	epollfd = epoll_create1(0);
+	if(epollfd == -1)
+	{
+
+		printf("epoll instance error\n");
+		exit(-1);
+
+	}
+
+
+	ev.events = EPOLLIN;
+	ev.data.fd = socket_fd;
+
+
+	if(epoll_ctl(epollfd, EPOLL_CTL_ADD, socket_fd, &ev) == -1)
+	{
+
+		printf("epoll etl error");
+		exit(-1);
+
+	}
+
+
+	for(;;)
+	{
+
+
+		int nfds = epoll_wait(epollfd, events, 10, -1);
+		if(nfds == -1)
+		{
+
+			printf("error reading events\n");
+			exit(-1);
+
+		}
+
+		for(int n = 0; n < nfds; n++)
+		{
+
+			if(events[n].data.fd == socket_fd )
+			{
+
+				client_fd = accept(socket_fd, NULL, NULL);
+
+
+				
+			    while(1)
+					{
+
+
+
+						read(client_fd, buffer, sizeof(buffer));
+
+						break;
+
+
+
+					}
+
+					printf("DO DATATBASE\n");
+					
+
+					
+					struct itimerspec tpc;
+					int tfd = timerfd_create(CLOCK_MONOTONIC, 0);
+
+
+					tpc.it_value.tv_sec = 10;
+					tpc.it_value.tv_nsec = 0;
+					tpc.it_interval.tv_sec = 0;
+					tpc.it_interval.tv_nsec = 0;
+
+					timerfd_settime(tfd, 0, &tpc, NULL);
+
+								
+				    ev.events = EPOLLIN;
+				    ev.data.fd = tfd;
+
+				    if(epoll_ctl(epollfd, EPOLL_CTL_ADD, tfd, &ev) == -1)
+					{
+
+						printf("epoll etl error");
+						exit(-1);
+
+					}
+
+			}
+			// else if(events[n].data.fd == tfd)
+			// {
+			// 	uint64_t expiration;
+			// 	ssize_t s = 0;
+			// 	s = read(tfd, &expiration, sizeof(expiration));
+
+			// 	if (s == sizeof(expiration)) 
+			// 	{
+	        // 		printf("Block session expired.\n");
+	    	// 	}
+
+	    	// 	close(tfd);
+
+
+
+
+			// }
+			else
+			{		
+				//TODO: I need to define a linked list where timer file descriptors can be registered
+				// so then I can do if(events[n].data.fd == search_linked_list_function(events[n].data.fd))
+				// then handle the timerfd. Alternatively, I could have an array that keeps track.
+				int timer_event = events[n].data.fd;
+				printf("%d\n",timer_event);
+
+
+			}
+			// else if(events[n].data.fd == client_fd)
+			// {
+
+			// 	while(1)
+			// 	{
+
+
+
+			// 		read(client_fd, buffer, sizeof(buffer));
+
+			// 		break;
+
+
+
+			// 	}
+			// 	printf("Do database operation\n");
+			// 	printf("start timer\n");
+			// 	sleep(10);
+			// 	printf("timer finish\n");
+
+			// 	}
+
+
+			}
+
+
+
+		}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
 	client_fd = accept(socket_fd, NULL, NULL);
 
 
@@ -63,6 +250,8 @@ int main()
 
 	while(1)
 	{
+
+
 
 		read(client_fd, buffer, sizeof(buffer));
 
@@ -73,55 +262,112 @@ int main()
 	}
 
 
-	//handle message
+	//deserialize message
 
-	struct focus_message *my_msg = malloc(sizeof(struct focus_message));
+	struct focus_message *receive_msg = malloc(sizeof(struct focus_message));
 
-	deserializer(buffer, my_msg);
-
-
-	printf("Protocol v: %d\n", my_msg->version);
-	printf("type: %d\n", my_msg->type);
-
-	printf("option: %d\n", my_msg->option);
-
-	printf("packet len: %d\n", my_msg->packet_len);
+	deserializer(buffer, receive_msg);
 
 
+	
 
-	for (int i = 0; i < my_msg->data_len; ++i)
+	if(receive_msg->type == SUBCMD_SESSION)
 	{
+
+
+		if(receive_msg->option == SESSION_OPT_START)
+		{	
+
+			char group_name[151];
+			char time_unit[8];
+			char time_value_str[5];
+			int time_value = 0;
+			//TODO: need to think about how to assign
+			// the parsed values into variables. Might 
+			// need to use calloc or realloc for first two.
+			// The time value needs to be casted to int before assigning?
+			//Time unit can use an enum or a lookup?
+
+			int position= 0;
+			for(int i=0; receive_msg->data[i] != '|'; i++)
+			{
+			 	//printf("data%d:%c\n", i, receive_msg->data[i]);
+			 	group_name[i] = receive_msg->data[i];
+			 	position++;
+			}
 			
-		printf("data:%d %c\n", i, my_msg->data[i]);
+
+			for (int j = position+1, jj=0; receive_msg->data[j] != '|'; j++, jj++)
+			{	
+				time_unit[jj] = receive_msg->data[j];
+			 	position++;
+				
+			}
+			
+			
+			for (int k = position+1+1, kj = 0; receive_msg->data[k] != '\0'; k++, kj++)
+			{	
+				
+				time_value_str[kj] = receive_msg->data[k];
+			 	position++;
+				
+			}
+			
+			
+			
+			time_value = atoi(time_value_str);
+			
+			int time_value_secs = 0;
+			
+			
+			time_value_secs = convert_time_to_seconds_int(time_unit, time_value);
+
+			
+			printf("DOING DATABASE OPERATION\n");
+
+			printf("SEND PACKET TO PYTHON SERVICE\n");
+
+			
 
 
+			struct itimerspec tpc;
+			uint64_t expiration;
+			int tfd = timerfd_create(CLOCK_MONOTONIC, 0);
+
+
+			tpc.it_value.tv_sec = time_value_secs;
+			tpc.it_value.tv_nsec = 0;
+			tpc.it_interval.tv_sec = 0;
+			tpc.it_interval.tv_nsec = 0;
+
+			timerfd_settime(tfd, 0, &tpc, NULL);
+
+			ssize_t s = 0;
+
+			s = read(tfd, &expiration, sizeof(expiration));
+
+			if (s == sizeof(expiration)) 
+			{
+        		printf("Block session expired.\n");
+    		}
+
+    		close(tfd);
+
+
+
+
+		}
 
 
 	}
 
-	printf("data len: %d\n", my_msg->data_len);
-
-
-	free(my_msg);
 
 
 
 
+	free(receive_msg);
 
-
-
-
-
-
-// for (unsigned k = 0; k < sizeof(buffer); k++)
-// {
-//     if (k % 0x10 == 0)
-//         printf("\n%04x", k);
-//     if (k % 0x4 == 0)
-//         printf(" ");
-//     printf(" %02x", buffer[k] & 0xff);
-// }
-
+	*/
 
 
 
