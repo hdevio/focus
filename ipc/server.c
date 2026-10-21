@@ -13,6 +13,8 @@
 #include "linked-list.h"
 
 
+
+
 int main()
 {	
 
@@ -133,16 +135,48 @@ int main()
 
 
 					}
-					printf("\n");
-					printf("DO DATATBASE\n");
 					
 
+					struct focus_message *receive_msg = malloc(sizeof(struct focus_message));
+
+					deserializer(buffer, receive_msg);
+
+					
+					char session_id_str[10];
+					int session_id;
+
+					char duration_str[20];
+					int duration;
+
+					int position= 0;
+
+					for(int i=0; receive_msg->data[i] != '|'; i++)
+					{
+					 	//printf("data%d:%c\n", i, receive_msg->data[i]);
+					 	session_id_str[i] = receive_msg->data[i];
+					 	position++;
+					}
+					
+
+					for (int j = position+1, jj=0; receive_msg->data[j] != '\0'; j++, jj++)
+					{	
+						duration_str[jj] = receive_msg->data[j];
+						//printf("data%d:%c\n", jj, receive_msg->data[j]);
+					 	position++;
+				
+					}
+
+
+					session_id = atoi(session_id_str);
+					duration = atoi(duration_str);
+					
+				
 					
 					struct itimerspec tpc;
 					int tfd = timerfd_create(CLOCK_MONOTONIC, 0);
 
 
-					tpc.it_value.tv_sec = 60;
+					tpc.it_value.tv_sec = duration;
 					tpc.it_value.tv_nsec = 0;
 					tpc.it_interval.tv_sec = 0;
 					tpc.it_interval.tv_nsec = 0;
@@ -160,17 +194,20 @@ int main()
 						exit(-1);
 
 					}
-					int session_id = rand();
+					
 
 					prepend(session_manager, tfd, session_id );
 
 					
 					print_list(session_manager);
+					free(receive_msg);
+					
 
 			}
 			else if(events[n].data.fd == search_by_fd(session_manager, events[n].data.fd))
 			{	
 				int tfd = events[n].data.fd;
+				int session_id;
 				uint64_t expiration;
 				ssize_t s = 0;
 				s = read(tfd, &expiration, sizeof(expiration));
@@ -178,10 +215,12 @@ int main()
 				if (s == sizeof(expiration)) 
 				{
 	        		printf("Block session expired. Tfd: %d\n", tfd);
-	        		remove_by_fd(session_manager, tfd );	
+	        		int session_id = search_by_session_id(session_manager, tfd);
+	        		update_session(session_id);
+	        		remove_by_fd(session_manager, tfd);	
 	        		close(tfd);
 	    		}
-	    		printf("Updated session list\n");
+	    		printf("Updated session list:\n");
 	    		print_list(session_manager);
 	    		
 

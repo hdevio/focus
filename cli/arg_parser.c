@@ -7,13 +7,15 @@
 #include "domains.h"
 //#include "../ipc/protocol.h"
 #include "../ipc/serializer.c"
+#include "../ipc/helper.c"
 
 #include <sys/un.h>
 #include <sys/socket.h>
 #include <errno.h>
 #include <unistd.h>
 #include <stdint.h>
-
+#include <time.h>
+#include "sessions.h"
 
 
 // 
@@ -407,68 +409,168 @@ int handle_session(int argc, char **argv)
 
 
 
-	int socket_fd;
-	struct sockaddr_un addr;
-	ssize_t bytes;
-	uint8_t buffer[MAX_PACKET_SIZE];
-
-	struct focus_message *send_msg = malloc(sizeof(struct focus_message));
-
-
-	//TODO: Need to create and init function for serializer and deserializer
-	send_msg->version = VERSION;
-	send_msg->type = SUBCMD_SESSION;
-	send_msg->option = SESSION_OPT_START;
-	send_msg->packet_len = 1;
-	send_msg->packet_terminate = PACKET_TERMINATED;
-
-	char *group_name = "social";
-	char *time = "minutes";
-	char *unit ="1";
-
-
-	char data[MAX_PACKET_SIZE - MIN_PACKET_SIZE];
-	snprintf(data, sizeof(data), "%s|%s|%s", group_name, time, unit );
-
-
-	send_msg->data = data;
-
-	serializer(buffer, send_msg);
-
-
-	//build socket
-	socket_fd = socket(AF_UNIX, SOCK_STREAM, 0);
-
-	if(  socket_fd== -1)
+	if(argc > 5)
 	{
 
-		printf("error obtaining socket");
-		exit(-1);
+		printf("Too many args\n");
+
+		return -1;
 
 
 	}
+	char *action = NULL;
+	char *group_name = NULL;
+	char *first_action_value = NULL;
+	char *second_action_value = NULL;
+	 
 
-	memset(&addr, 0, sizeof(struct sockaddr_un));
-	addr.sun_family = AF_UNIX;
-	strncpy(addr.sun_path, SOCK_PATH, sizeof(addr.sun_path) -1);
+	action = argv[1];
+	group_name = argv[2];
+	first_action_value = argv[3];
+	second_action_value = argv[4];
 
 
-	if(connect(socket_fd, (struct sockaddr*)&addr, sizeof(struct sockaddr_un)) == -1)
+	if(action == NULL){
+
+		printf("action empty\n");
+
+		return -1;
+	}
+
+	if(group_name == NULL){
+
+		printf("group name empty\n");
+
+		return -1;
+
+	}
+
+	if (first_action_value == NULL && strcmp(action, "help") != 0)
 	{
-		printf("error connecting to the server");
-		exit(-1);
+		printf("action value missings\n");
+
+		return -1;
+	}
+
+	
+
+
+	if(strcmp(action, "start") == 0)
+	{
+
+
+		printf("start session\n");
+
+		int group_id = read_group(group_name);
+
+		if(!group_id)
+		{
+
+			printf("Group doesn't exist. Use 'focus add <group_name>' to add a new group.\n");
+			exit(0);
+
+		}
+
+
+		int group_id_session = read_session(group_id);
+
+		if(group_id_session)
+		{
+
+			printf("Session is already active\n");
+			exit(0);
+
+		}
+
+
+
+
+
+		int socket_fd;
+		struct sockaddr_un addr;
+		ssize_t bytes;
+		uint8_t buffer[MAX_PACKET_SIZE];
+
+		struct focus_message *send_msg = malloc(sizeof(struct focus_message));
+
+
+		//TODO: Need to create and init function for serializer and deserializer
+		send_msg->version = VERSION;
+		send_msg->type = SUBCMD_SESSION;
+		send_msg->option = SESSION_OPT_START;
+		send_msg->packet_len = 1;
+		send_msg->packet_terminate = PACKET_TERMINATED;
+
+		
+		char *time_unit = first_action_value;
+		char *time_value = second_action_value;
+
+		 
+		int duration = convert_time_to_seconds_int(time_unit, atoi(time_value) );
+		time_t now = time(NULL);
+
+		long expiration = now + duration;
+
+		
+
+		int session_id = start_session(group_id, now, expiration );
+
+		//printf("session id: %d\n", session_id);
+
+		char data[MAX_PACKET_SIZE - MIN_PACKET_SIZE];
+		snprintf(data, sizeof(data), "%d|%d", session_id, duration);
+
+		//printf("%s\n", data);
+
+		
+		send_msg->data = data;
+
+		serializer(buffer, send_msg);
+
+
+		//build socket
+		socket_fd = socket(AF_UNIX, SOCK_STREAM, 0);
+
+		if(  socket_fd== -1)
+		{
+
+			printf("error obtaining socket");
+			exit(-1);
+
+
+		}
+
+		memset(&addr, 0, sizeof(struct sockaddr_un));
+		addr.sun_family = AF_UNIX;
+		strncpy(addr.sun_path, SOCK_PATH, sizeof(addr.sun_path) -1);
+
+
+		if(connect(socket_fd, (struct sockaddr*)&addr, sizeof(struct sockaddr_un)) == -1)
+		{
+			printf("error connecting to the server");
+			exit(-1);
+
+
+		}
+
+		
+
+
+		write(socket_fd, buffer, sizeof(buffer));
+
+
+		free(send_msg);
+		
+		
 
 
 	}
 
 	
 
-
-	write(socket_fd, buffer, sizeof(buffer));
-
-
-	free(send_msg);
-
+	
+	
+	
 
 	return 0;
 

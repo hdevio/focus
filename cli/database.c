@@ -35,6 +35,7 @@ int database_init()
 
 		char *sql = "CREATE TABLE groups (group_Id INTEGER PRIMARY KEY AUTOINCREMENT, group_name VARCHAR(150) not null UNIQUE );"
 					"CREATE TABLE group_urls (group_url_Id INTEGER PRIMARY KEY AUTOINCREMENT, url VARCHAR(350) not null, group_Id INT not null );"
+					"CREATE TABLE sessions(session_id INTEGER PRIMARY KEY AUTOINCREMENT, group_Id INT NOT NULL, start_time INTEGER DEFAULT (unixepoch()),  expiration_time INTEGER NOT NULL, Active INT CHECK (Active IN (0,1)) DEFAULT(1) NOT NULL);"
 					"PRAGMA journal_mode=WAL;";
 
 	

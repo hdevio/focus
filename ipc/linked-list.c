@@ -154,7 +154,7 @@ int search_by_fd(Linked_List *ll, int fd)
 
 }
 
-int search_by_session_id(Linked_List *ll, int session_id)
+int search_by_session_id(Linked_List *ll, int fd)
 {
 
 	Node *temp = ll->head;
@@ -170,11 +170,10 @@ int search_by_session_id(Linked_List *ll, int session_id)
 	while(temp != NULL)
 	{
 
-		if(temp->session_id == session_id)
+		if(temp->fd == fd)
 		{
 
-			// printf("File descriptor found: %d\n", fd);
-			return 0;
+			return temp->session_id;
 
 		}
 		temp = temp->next;

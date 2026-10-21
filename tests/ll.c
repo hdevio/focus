@@ -42,8 +42,10 @@ int main()
 	remove_by_fd(my_list, 8);
 	//remove_first(my_list);
 
-	print_list(my_list);
 
+	print_list(my_list);
+	int session_id = search_by_session_id(my_list, 12);
+	printf("session id: %d", session_id);
 
 
 
