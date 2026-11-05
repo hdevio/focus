@@ -149,6 +149,7 @@ int main()
 					if(receive_msg->type == SUBCMD_SESSION)
 					{
 
+						//session start for browser blocking 
 						if(receive_msg->option == SESSION_OPT_START)	
 						{				
 							char session_id_str[10];
@@ -212,7 +213,42 @@ int main()
 							free(receive_msg);
 						}			
 
+						//Another if block for a request to start a block session for 
+						//desktop apps. I need think about how this would work within the current
+						//structure.
+						//Could it create a timer file descriptor and add it to the epoll queue and
+						//session manager. Then have a while loop that checks the session manager each
+						//loop to see if the timerfd is still within the session manager? 
+						//Once removed, the loop finishes. However, a couple of issues:
 
+						//1) This potentially spawns one while loop per session, move away
+						//from the current design for fire and forget. 
+						//2) this would make it harder to rebuild in the event of a crash or
+						//restart of the daemon. It's quite simple to rebuild the state of the
+						//website sessions.
+						//Could it contact another daemon service? But that moves away from my
+						//original purpose of having a central daemon to coordinate and manage sessions.
+						//
+						/*
+							
+							while(search_by_fd(session_manager, tfd))
+							{
+	
+								*********************************************
+								  APP BLOCKING LOGIC. USES THE /proc search  
+								  and kill() logic I built in another project.		
+								*********************************************
+
+							
+
+
+							}
+
+
+						
+
+
+						*/  
 
 
 

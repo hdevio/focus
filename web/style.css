@@ -1,0 +1,17 @@
+body{
+
+	background-color: #fff;
+	text-align: center;
+	font: normal 20px "Open Sans", Arial, sans-serif;
+
+}
+
+
+div {
+	margin-top: 40px;
+}
+
+h1 {
+    font-size: 24px;
+    font-weight: 300;
+}
