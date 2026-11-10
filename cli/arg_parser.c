@@ -130,24 +130,42 @@ int handle_group(int argc, char **argv)
 	{
 
 		int result = read_group(first_action_value);
+		int group_id_session = read_session(result);
 
-		if(result)
+
+		if(!result)
+		{
+
+
+			printf("Group doesn't exist. Use 'focus add <group_name>' to add a new group.\n");
+			exit(0);
+
+
+
+		}
+
+
+		if((result) && (!group_id_session))
 		{
 
 			
 			remove_group(result);
+			//printf("remove \n");
 
 
-		}else
+		}
+
+		if((result) && (group_id_session))
 		{
 
 			
-
-			printf("Group doesn't exist. Use 'focus add <group_name>' to add a new group.\n");
+			
+			printf("cannot remove during a block session \n");
 			exit(0);
+
+
 		}
 
-		
 
 
 	}else if(strcmp(action, "edit") == 0 && second_action_value != NULL)
@@ -155,29 +173,46 @@ int handle_group(int argc, char **argv)
 
 		
 		int result = read_group(first_action_value);
-		 
+		int group_id_session = read_session(result);
 
-		if(result)
+
+		if(!result)
+		{
+
+
+			printf("Group doesn't exist. Use 'focus add <group_name>' to add a new group.\n");
+			exit(0);
+
+
+
+		}
+
+
+		if((result) && (!group_id_session))
 		{
 
 			
 			edit_group(result, second_action_value);
+			//printf("edit \n");
 
 
-		}else
+		}
+
+		if((result) && (group_id_session))
 		{
 
 			
-
-			printf("Group doesn't exist. Use 'focus add <group_name>' to add a new group.\n");
+			
+			printf("cannot edit during a block session \n");
 			exit(0);
+
+
 		}
 
 
 
 
-
-	} else if(strcmp(action, "read") == 0)
+	}else if(strcmp(action, "read") == 0)
 	{
 
 
@@ -308,7 +343,9 @@ int handle_domain(int argc, char **argv)
 
 
 		int group_id = read_group(group_name);
-		
+		int group_id_session = read_session(group_id);
+
+
 
 		if(!group_id)
 		{
@@ -318,20 +355,39 @@ int handle_domain(int argc, char **argv)
 
 		}
 
+		if((group_id) && (group_id_session))
+		{
+
+			printf("Cannot remove during a block session\n");
+			exit(0);
 
 
-		int group_url = read_group_domain(first_action_value, group_id);
+		}
 
-		remove_domain(group_url);
+
+		if((group_id) && (!group_id_session))
+		{
+
+			int group_url = read_group_domain(first_action_value, group_id);
+
+			if(group_url)
+			{
+
+				remove_domain(group_url);
+
+			}
+
+
+		}
 
 
 		
-
 
 	}else if(strcmp(action, "edit") == 0 && second_action_value != NULL)
 	{
 
 		int group_id = read_group(group_name);
+		int group_id_session = read_session(group_id);
 		
 
 		if(!group_id)
@@ -342,26 +398,48 @@ int handle_domain(int argc, char **argv)
 
 		}
 
-		int group_url = read_group_domain(first_action_value, group_id);
-
-		
-
-		int is_valid = validate_url(second_action_value);
-
-		if(is_valid != 0)
+		if((group_id) && (group_id_session))
 		{
 
-			printf("Not valid URL\n");
+			printf("Cannot edit during a block session\n");
 			exit(0);
 
 
 		}
 
-		edit_domain(group_url, second_action_value);
+		if((group_id) && (!group_id_session))
+		{
+
+
+			int group_url = read_group_domain(first_action_value, group_id);
+
+			if(group_url)
+			{
+
+		
+
+			int is_valid = validate_url(second_action_value);
+
+			if(is_valid != 0)
+			{
+
+				printf("Not valid URL\n");
+				exit(0);
+
+
+			}
+
+			edit_domain(group_url, second_action_value);
+
+
+			}
 
 
 
+			
 
+
+		}
 
 	} else if(strcmp(action, "read") == 0)
 	{
