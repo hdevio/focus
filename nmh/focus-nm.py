@@ -4,19 +4,53 @@
 import sys
 import json
 import struct
+import sqlite3
+from pathlib import Path
+
+home = Path.home()
+database_path = Path(f"{home}/focus/focus.db")
+
+
+# urls_list = []
+
+# with sqlite3.connect(database_path) as conn:
+
+#     cursor = conn.cursor()
+#     # result = cursor.execute("select session_id, group_name, json_group_array(u.url) as urls from sessions as s left join groups as g on s.group_Id = g.group_Id left join group_urls as u on u.group_Id = g.group_Id where s.Active = 1 group by session_id, g.group_name")
+#     result = cursor.execute("select session_id, group_name, string_agg(u.url, ',') as urls from sessions as s left join groups as g on s.group_Id = g.group_Id left join group_urls as u on u.group_Id = g.group_Id where s.Active = 1 group by session_id, g.group_name")
+
+# for row in result.fetchall():
+#     session_id, group_name, urls = row
+    
+#     blocks = urls.split(',')
+    
+#     for item in blocks:
+#         urls_list.append(item)
+
+# print(urls_list)
 
 
 
 def getURLs():  
 
-    blocked_urls ={}
+    urls_list = []
 
-    urls_array = ['https://www.facebook.com', 'https://www.google.com']
+    with sqlite3.connect(database_path) as conn:
+
+        cursor = conn.cursor()
+        #result = cursor.execute("select session_id, group_name, json_group_array(u.url) as urls from sessions as s left join groups as g on s.group_Id = g.group_Id left join group_urls as u on u.group_Id = g.group_Id where s.Active = 1 group by session_id, g.group_name")
+        result = cursor.execute("select session_id, group_name, string_agg(u.url, ',') as urls from sessions as s left join groups as g on s.group_Id = g.group_Id left join group_urls as u on u.group_Id = g.group_Id where s.Active = 1 group by session_id, g.group_name")
+    for row in result.fetchall():
+        session_id, group_name, urls = row
+        #blocks ={"session_id": session_id, "urls": urls}
+
+        blocks = urls.split(',')
+    
+        for item in blocks:
+            urls_list.append(item)
 
 
-    blocked_urls['urls'] = urls_array
-
-    return blocked_urls
+    return urls_list
 
 
 
@@ -42,9 +76,10 @@ def parseMessage(receivedMessage):
     for key, value in receivedMessage.items():
          if value == "get_blocked_urls":
             urls = getURLs()
-            #sendMessage(encodeMessage(f"{urls}"))
-
-            sendMessage(encodeMessage('{"urls": ["https://www.facebook.com", "https://www.google.com"] }'))
+            sendMessage(encodeMessage(urls))
+            #sendMessage(encodeMessage(f'{"urls": {urls} }'))
+            #print(urls) 
+            #sendMessage(encodeMessage('{"urls": ["https://www.facebook.com", "https://www.google.com"]}'))
     
 
 
@@ -68,17 +103,8 @@ def sendMessage(encodedMessage):
 
 while True:
 
+
     receivedMessage = getMessage()
         
     parseMessage(receivedMessage) 
 
-    # for key, value in receivedMessage.items():
-    #      if value == "get_blocked_urls":
-             
-    #          sendMessage(encodeMessage('{"urls": ["https://www.facebook.com", "https://www.google.com"] }'))
-
-
-
-    if receivedMessage == "ping":
-        
-        sendMessage(encodeMessage('{"urls": "https://www.facebook.com"}'))

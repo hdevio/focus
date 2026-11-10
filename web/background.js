@@ -1,30 +1,73 @@
-const blockedSites = [
-  "github.com",
-  "wikipedia.org",
-  "example.com",
-  "youtube.com",
-  "x.com",
-  "apps.microsoft.com",
-  "facebook.com",
-  "instagram.com",
-  "chatgpt.com",
-  "tesco.com"
-];
- 
+// const blockedSites = [
+//   "github.com",
+//   "wikipedia.org",
+//   "example.com",
+//   "youtube.com",
+//   "apps.microsoft.com",
+//   "facebook.com",
+//   "instagram.com",
+//   "chatgpt.com",
+//   "tesco.com"
+// ];
 
-function FormatURL(url)
+function FormatURLObject(url)
+{
+	
+	//let new_url = url.replace("www.", "");
+	hostname = url.hostname.replace(/^www\./, "");
+	pathname = url.pathname.replace(/^\/$/, '')
+
+	return hostname + pathname;
+
+	
+
+}
+function FormatURLString(url)
 {
 
-	let new_url = url.replace("www.", "");
 
+	return url.replace(/^(https?:\/\/)?(www\.)?/, '');
 
-	return new_url;
 
 }
 
+var blockedSites = [];
+
+const port = chrome.runtime.connectNative("focus");
+
+port.onMessage.addListener((message) => {
+
+
+	for(const item of message)
+	{	
+		
+		cleaned_url = FormatURLString(item);
+		blockedSites.push(cleaned_url);
+
+	}
+
+
+
+});
+
+port.onDisconnect.addListener(() =>{
+	console.error("native host disconnected:", chrome.runtime.lastError);
+
+
+});
+
+//const dict = {"action": "ping"};
+// message = JSON.stringify(dict);
+
+
+port.postMessage({"action": "get_blocked_urls"});
+
+
+
 function BlockUrl(details){
-	const hostname = new URL(details.url).hostname;
-	formatted_url = FormatURL(hostname);
+	const hostname = new URL(details.url);
+	
+	formatted_url = FormatURLObject(hostname);
 	console.log(formatted_url);
 
 	if(blockedSites.includes(formatted_url))
@@ -46,41 +89,6 @@ function BlockUrl(details){
 chrome.webNavigation.onBeforeNavigate.addListener(BlockUrl)
 
 
-const port = chrome.runtime.connectNative("focus");
-
-port.onMessage.addListener((message) => {
-
-	console.log(message);
-
-	// const blocked_urls = JSON.parse(message);
-	
-	
-	// for (const [key, value] of Object.entries(blocked_urls)) {
-    // 	if(key == 'urls')
-    // 	{
-    // 		for(var i = 0; i < value.length; i++){
-
-    // 			console.log(value[i]);
-
-    // 		}
-    // 	}
-	// }
-
-
-
-});
-
-port.onDisconnect.addListener(() =>{
-	console.error("native host disconnected:", chrome.runtime.lastError);
-
-
-});
-
-//const dict = {"action": "ping"};
-// message = JSON.stringify(dict);
-
-
-port.postMessage({"action": "get_blocked_urls"});
 
 
 
