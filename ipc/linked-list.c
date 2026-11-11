@@ -115,8 +115,8 @@ void print_list(Linked_List *ll)
 		temp = temp->next;
 
 	}
-
 	printf("\n");
+	printf("END OF LIST\n");
 
 }
 

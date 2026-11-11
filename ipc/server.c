@@ -19,28 +19,7 @@ int main()
 {	
 
 
-
-	//TODO: IF THE DAEMON CRASHES, OR THE COMPUTER IS TURNED OFF, THE LINKED LIST AND FILE DESCRIPTORS WILL BE LOST.
-	//      NEED TO ADD A START UP FUNCTION THAT CHECKS IF ANY SESSIONS HAVE EXPIRED WHILST THE MACHINE WAS OFF. 
-	//      IF ANY HAVEN'T FINISHED, I NEED TO REBUILD THE LINKED LIST WITH NEW FILE DESCRIPTORS.
-
 	Linked_List *session_manager = linked_list_init();
-
-	/*
-
-	I was going to create a search_by_index and update_tfd function to the linked list header, so I could pass the 
-	to the timer fd function. Seemed a lot of searching though and I thought it would be easier to store the results from get_sessions
-	in a array of structs. Then loop through to build the linked list and at the same time rebuild the timer fds.
-	In that case, it might be easier to move to a dynamic array or hash table later on to manage sessions, rather than using a linked list.
-
-	*/
-
-	SessionResult rows[100];
-	int row_count;
-
-	get_sessions(rows, &row_count);
-	
-
 
 	int socket_fd, client_fd;
 	struct sockaddr_un addr;
@@ -112,46 +91,9 @@ int main()
 
 	}
 
-    //rebuild timer fds
-	for(int i = 0; i < row_count; i++)
-	{
-		// printf("Session id: %d\n", rows[i].session_id);
-		// printf("duration: %d\n", rows[i].duration);
 
 
-
-
-		
-		struct itimerspec tpc_t;
-		int rebuilt_tfd = timerfd_create(CLOCK_MONOTONIC, 0);
-
-
-		tpc_t.it_value.tv_sec = rows[i].duration;
-		tpc_t.it_value.tv_nsec = 0;
-		tpc_t.it_interval.tv_sec = 0;
-		tpc_t.it_interval.tv_nsec = 0;
-
-		timerfd_settime(rebuilt_tfd, 0, &tpc_t, NULL);
-
-					
-	    ev.events = EPOLLIN;
-	    ev.data.fd = rebuilt_tfd;
-
-	    if(epoll_ctl(epollfd, EPOLL_CTL_ADD, rebuilt_tfd, &ev) == -1)
-		{
-
-			printf("epoll etl error");
-			exit(-1);
-
-		}
-		
-
-		prepend(session_manager, rebuilt_tfd, rows[i].session_id, rows[i].duration);
-
-		
-		
-
-	}
+	get_sessions(session_manager, &epollfd, &ev);
 
 	print_list(session_manager);
 

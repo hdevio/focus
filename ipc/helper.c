@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <sqlite3.h> 
 #include "linked-list.h"
+#include <sys/epoll.h>
+#include <sys/timerfd.h>
 
 
 
@@ -98,7 +100,7 @@ int update_session(int session_id)
 }
 
 
-int get_sessions(SessionResult *row_results, int *row_count)
+int get_sessions(Linked_List *ll, int *epollfd, struct epoll_event *ev)
 {
 
 
@@ -107,6 +109,7 @@ int get_sessions(SessionResult *row_results, int *row_count)
 	char *error_message;
 	sqlite3_stmt *statement;
 	sqlite3_stmt *count_statement;
+	int row_count;
 	
 
 	int result = sqlite3_open(db_name, &db);
@@ -166,7 +169,7 @@ int get_sessions(SessionResult *row_results, int *row_count)
     if(result_count == SQLITE_ROW)
     {
 
-    	*row_count = sqlite3_column_int(count_statement, 0);
+    	row_count = sqlite3_column_int(count_statement, 0);
 
 
     }
@@ -174,7 +177,7 @@ int get_sessions(SessionResult *row_results, int *row_count)
 
 	//Select session id rows
 
-	char *sql = "select session_id, expiration_time - start_time as duration from sessions where active = ?;";
+	char *sql = "select session_id, expiration_time - unixepoch() as duration from sessions where active = ?;";
 
 	result = sqlite3_prepare_v2(db, sql, -1, &statement, 0);
 
@@ -190,13 +193,35 @@ int get_sessions(SessionResult *row_results, int *row_count)
     
     int index_count = 0;
 
-    while(sqlite3_step(statement) == SQLITE_ROW && index_count < *row_count)
+    while(sqlite3_step(statement) == SQLITE_ROW && index_count < row_count)
     {
 
 
-    	row_results[index_count].session_id = sqlite3_column_int(statement, 0);
-    	row_results[index_count].duration = sqlite3_column_int(statement, 1);
+    	struct itimerspec tpc_t;
+		int rebuilt_tfd = timerfd_create(CLOCK_MONOTONIC, 0);
 
+
+		tpc_t.it_value.tv_sec = sqlite3_column_int(statement, 1);
+		tpc_t.it_value.tv_nsec = 0;
+		tpc_t.it_interval.tv_sec = 0;
+		tpc_t.it_interval.tv_nsec = 0;
+
+		timerfd_settime(rebuilt_tfd, 0, &tpc_t, NULL);
+
+					
+	    ev->events = EPOLLIN;
+	    ev->data.fd = rebuilt_tfd;
+
+	    if(epoll_ctl(*epollfd, EPOLL_CTL_ADD, rebuilt_tfd, ev) == -1)
+		{
+
+			printf("epoll etl error");
+			exit(-1);
+
+		}
+		
+
+		prepend(ll, rebuilt_tfd, sqlite3_column_int(statement, 0), sqlite3_column_int(statement, 1));
 
     	index_count++;
     	
