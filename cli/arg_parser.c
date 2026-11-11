@@ -537,7 +537,6 @@ int handle_session(int argc, char **argv)
 	{
 
 
-		printf("start session\n");
 
 		int group_id = read_group(group_name);
 

@@ -26,7 +26,20 @@ int main()
 
 	Linked_List *session_manager = linked_list_init();
 
+	/*
 
+	I was going to create a search_by_index and update_tfd function to the linked list header, so I could pass the 
+	to the timer fd function. Seemed a lot of searching though and I thought it would be easier to store the results from get_sessions
+	in a array of structs. Then loop through to build the linked list and at the same time rebuild the timer fds.
+	In that case, it might be easier to move to a dynamic array or hash table later on to manage sessions, rather than using a linked list.
+
+	*/
+
+	SessionResult rows[100];
+	int row_count;
+
+	get_sessions(rows, &row_count);
+	
 
 
 	int socket_fd, client_fd;
@@ -99,7 +112,48 @@ int main()
 
 	}
 
+    //rebuild timer fds
+	for(int i = 0; i < row_count; i++)
+	{
+		// printf("Session id: %d\n", rows[i].session_id);
+		// printf("duration: %d\n", rows[i].duration);
 
+
+
+
+		
+		struct itimerspec tpc_t;
+		int rebuilt_tfd = timerfd_create(CLOCK_MONOTONIC, 0);
+
+
+		tpc_t.it_value.tv_sec = rows[i].duration;
+		tpc_t.it_value.tv_nsec = 0;
+		tpc_t.it_interval.tv_sec = 0;
+		tpc_t.it_interval.tv_nsec = 0;
+
+		timerfd_settime(rebuilt_tfd, 0, &tpc_t, NULL);
+
+					
+	    ev.events = EPOLLIN;
+	    ev.data.fd = rebuilt_tfd;
+
+	    if(epoll_ctl(epollfd, EPOLL_CTL_ADD, rebuilt_tfd, &ev) == -1)
+		{
+
+			printf("epoll etl error");
+			exit(-1);
+
+		}
+		
+
+		prepend(session_manager, rebuilt_tfd, rows[i].session_id, rows[i].duration);
+
+		
+		
+
+	}
+
+	print_list(session_manager);
 
 
    //main daemon loop
@@ -206,7 +260,7 @@ int main()
 							}
 							
 
-							prepend(session_manager, tfd, session_id );
+							prepend(session_manager, tfd, session_id, duration);
 
 							
 							print_list(session_manager);

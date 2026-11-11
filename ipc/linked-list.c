@@ -7,7 +7,7 @@ typedef struct _Node
 {
 	int fd;
 	int session_id;
-	//TODO: ADDED UNIX TIMESTAMP
+	int duration;
 	Node *next;
 
 }Node;
@@ -46,7 +46,7 @@ Linked_List* linked_list_init()
 }
 
 
-Node* create_node(int fd, int session_id)
+Node* create_node(int fd, int session_id, int duration)
 {
 
 	Node *new_node = malloc(sizeof(Node));
@@ -60,6 +60,7 @@ Node* create_node(int fd, int session_id)
 
 	new_node->fd = fd;
 	new_node->session_id = session_id;
+	new_node->duration = duration;
 	new_node->next = NULL;
 
 
@@ -68,10 +69,10 @@ Node* create_node(int fd, int session_id)
 }
 
 
-int prepend(Linked_List *ll, int fd, int session_id)
+int prepend(Linked_List *ll, int fd, int session_id, int duration)
 {
 
-	Node *new_node = create_node(fd, session_id);
+	Node *new_node = create_node(fd, session_id, duration);
 
 	if(new_node == NULL)
 	{
@@ -105,7 +106,11 @@ void print_list(Linked_List *ll)
 	while(temp != NULL)
 	{
 
-		printf("Node{fd: %d, session_id: %d }---> ", temp->fd, temp->session_id);
+		printf("\nNode{fd: %d, session_id: %d, duration: %d }\n", temp->fd, temp->session_id, temp->duration);
+		printf(" |\n");
+		printf(" |\n");
+		printf(" |\n");
+		printf(" V");
 
 		temp = temp->next;
 
@@ -258,3 +263,41 @@ int remove_by_fd(Linked_List *ll, int fd)
 
 	return -1;
 }
+
+// int search_by_index(Linked_List *ll, int index, Node *result)
+// {
+
+
+// 	if(index < 0 || index > ll->length)
+// 	{
+// 		printf("Index out of bounds\n");
+// 		exit(-1);
+// 	}
+
+
+// 	Node *current = ll->head;
+// 	int index_count = 0;
+
+// 	while(current != NULL)
+// 	{
+
+// 		if(index == index_count)
+// 		{
+
+
+// 			return current;
+
+// 		}
+// 		current = current->next;
+// 		index_count++;
+
+
+
+// 	}
+
+
+
+
+
+
+// }
