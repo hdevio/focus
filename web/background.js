@@ -20,11 +20,89 @@ function FormatURLString(url)
 
 }
 
+
+function CreateURLObject(url)
+{
+
+	if(url.startsWith("https://"))
+	{
+
+		console.log("starts with https");
+
+
+	}else
+	{
+
+		console.log("does not start with https");
+
+
+	}
+
+
+
+
+}
+
 function action_message()
 {
 
 
 	port.postMessage({"action": "get_blocked_urls"});
+
+}
+
+function CheckBlockList(url, detailsTabId)
+{
+
+
+	if(blockedSites.includes(url))
+	{
+
+		//chrome.tabs.update(details.tabId, {url: "block.html" });
+		chrome.tabs.update(detailsTabId, {url: "block.html" });
+
+		return true;
+
+	}else{
+
+
+		return false;
+	}
+
+
+}
+
+function CheckURL(urlObject, detailsTabId)
+{
+
+	console.log(urlObject);
+
+	if(urlObject.pathname == "/")
+	{
+
+		
+		formatted_url = FormatURLObject(urlObject);
+		
+
+		CheckBlockList(formatted_url, detailsTabId);
+
+
+	}
+	else{
+
+			formatted_hostname = FormatURLString(urlObject.hostname);
+
+			if(!CheckBlockList(formatted_hostname, detailsTabId))
+			{
+
+				formatted_url = FormatURLObject(urlObject);
+				
+				//^/sport(?:/|$)
+
+			}		
+
+	}
+
 
 }
 
@@ -35,17 +113,10 @@ const port = chrome.runtime.connectNative("focus");
 
 port.onMessage.addListener((message) => {
 
-	blockedSites = message;
-	console.log(blockedSites);
-	// for(const item of message)
-	// {	
-		
-	// 	cleaned_url = FormatURLString(item);
-	// 	blockedSites.push(cleaned_url);
+	
+	blockedSites = message.map(item => FormatURLString(item));
 
-	// }
-
-
+	
 
 });
 
@@ -62,23 +133,13 @@ action_message();
 
 
 function BlockUrl(details){
-	//console.log(details.tabId);
+	
 	const hostname = new URL(details.url);
 	
-	formatted_url = FormatURLObject(hostname);
-	console.log(formatted_url);
 
-	if(blockedSites.includes(formatted_url))
-	{
-
-		chrome.tabs.update(details.tabId, {url: "block.html" });
-
-	}else{
+	CheckURL(hostname, details.tabId);
 
 
-		return false
-	}
-	
 
 
 }
