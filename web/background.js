@@ -1,14 +1,3 @@
-// const blockedSites = [
-//   "github.com",
-//   "wikipedia.org",
-//   "example.com",
-//   "youtube.com",
-//   "apps.microsoft.com",
-//   "facebook.com",
-//   "instagram.com",
-//   "chatgpt.com",
-//   "tesco.com"
-// ];
 
 function FormatURLObject(url)
 {
@@ -31,20 +20,30 @@ function FormatURLString(url)
 
 }
 
+function action_message()
+{
+
+
+	port.postMessage({"action": "get_blocked_urls"});
+
+}
+
+chrome.alarms.create("focus-alarm", {periodInMinutes: 0.166667});
 var blockedSites = [];
 
 const port = chrome.runtime.connectNative("focus");
 
 port.onMessage.addListener((message) => {
 
-
-	for(const item of message)
-	{	
+	blockedSites = message;
+	console.log(blockedSites);
+	// for(const item of message)
+	// {	
 		
-		cleaned_url = FormatURLString(item);
-		blockedSites.push(cleaned_url);
+	// 	cleaned_url = FormatURLString(item);
+	// 	blockedSites.push(cleaned_url);
 
-	}
+	// }
 
 
 
@@ -55,16 +54,15 @@ port.onDisconnect.addListener(() =>{
 
 
 });
+chrome.alarms.onAlarm.addListener(action_message);
+action_message();
 
-//const dict = {"action": "ping"};
-// message = JSON.stringify(dict);
-
-
-port.postMessage({"action": "get_blocked_urls"});
+//port.postMessage({"action": "get_blocked_urls"});
 
 
 
 function BlockUrl(details){
+	//console.log(details.tabId);
 	const hostname = new URL(details.url);
 	
 	formatted_url = FormatURLObject(hostname);
