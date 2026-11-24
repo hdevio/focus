@@ -1,24 +1,24 @@
 
-function FormatURLObject(url)
-{
+// function FormatURLObject(url)
+// {
 	
-	//let new_url = url.replace("www.", "");
-	hostname = url.hostname.replace(/^www\./, "");
-	pathname = url.pathname.replace(/^\/$/, '')
+// 	//let new_url = url.replace("www.", "");
+// 	hostname = url.hostname.replace(/^www\./, "");
+// 	pathname = url.pathname.replace(/^\/$/, '')
 
-	return hostname + pathname;
+// 	return hostname + pathname;
 
 	
 
-}
-function FormatURLString(url)
-{
+// }
+// function FormatURLString(url)
+// {
 
 
-	return url.replace(/^(https?:\/\/)?(www\.)?/, '');
+// 	return url.replace(/^(https?:\/\/)?(www\.)?/, '');
 
 
-}
+// }
 
 
 function CreateURLObject(url)
@@ -27,13 +27,15 @@ function CreateURLObject(url)
 	if(url.startsWith("https://"))
 	{
 
-		console.log("starts with https");
+			return new URL(url);
 
 
 	}else
 	{
 
-		console.log("does not start with https");
+		
+
+		return new URL("https://" + url);
 
 
 	}
@@ -51,59 +53,51 @@ function action_message()
 
 }
 
-function CheckBlockList(url, detailsTabId)
-{
+// function CheckBlockList(url, detailsTabId)
+// {
 
 
-	if(blockedSites.includes(url))
-	{
+// 	if(blockedSites.includes(url))
+// 	{
 
-		//chrome.tabs.update(details.tabId, {url: "block.html" });
-		chrome.tabs.update(detailsTabId, {url: "block.html" });
+// 		//chrome.tabs.update(details.tabId, {url: "block.html" });
+// 		chrome.tabs.update(detailsTabId, {url: "block.html" });
 
-		return true;
+// 		return true;
 
-	}else{
-
-
-		return false;
-	}
+// 	}else{
 
 
-}
+// 		return false;
+// 	}
+
+
+// }
 
 function CheckURL(urlObject, detailsTabId)
 {
 
-	console.log(urlObject);
+	const searched_value = blockedSites.find( item =>item.hostname.replace(/^www\./, "") === urlObject.hostname.replace(/^www\./, ""));
 
-	if(urlObject.pathname == "/")
+	if(searched_value)
 	{
 
-		
-		formatted_url = FormatURLObject(urlObject);
-		
+		const regexp = new RegExp(searched_value.regexp);
 
-		CheckBlockList(formatted_url, detailsTabId);
+		if(regexp.test(urlObject.pathname))
+		{
+
+			chrome.tabs.update(detailsTabId, {url: "block.html" });
+
+			return true;
 
 
-	}
-	else{
-
-			formatted_hostname = FormatURLString(urlObject.hostname);
-
-			if(!CheckBlockList(formatted_hostname, detailsTabId))
-			{
-
-				formatted_url = FormatURLObject(urlObject);
-				
-				//^/sport(?:/|$)
-
-			}		
+		}
+		return false;
 
 	}
 
-
+	return false;
 }
 
 chrome.alarms.create("focus-alarm", {periodInMinutes: 0.166667});
@@ -113,9 +107,33 @@ const port = chrome.runtime.connectNative("focus");
 
 port.onMessage.addListener((message) => {
 
-	
-	blockedSites = message.map(item => FormatURLString(item));
+	sites = [];
+	for(item of message)
+	{
+		
+		formatted_obj = CreateURLObject(item);
+		
+		let site = {'hostname': formatted_obj.hostname, 'pathname': formatted_obj.pathname, 'regexp': "" };
+		
+		if(site.pathname == "/")
+		{
 
+			site.regexp = '^/.*';
+
+		}else{
+
+
+			site.regexp = `^${site.pathname}(?:/|$)`;
+
+
+		}
+		
+
+		sites.push(site);
+		
+
+	}
+	blockedSites = sites;
 	
 
 });
@@ -128,7 +146,7 @@ port.onDisconnect.addListener(() =>{
 chrome.alarms.onAlarm.addListener(action_message);
 action_message();
 
-//port.postMessage({"action": "get_blocked_urls"});
+
 
 
 
