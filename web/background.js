@@ -100,7 +100,7 @@ function CheckURL(urlObject, detailsTabId)
 	return false;
 }
 
-chrome.alarms.create("focus-alarm", {periodInMinutes: 0.166667});
+chrome.alarms.create("focus-alarm", {periodInMinutes: 0.116667});
 var blockedSites = [];
 
 const port = chrome.runtime.connectNative("focus");

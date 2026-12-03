@@ -95,7 +95,7 @@ int main()
 
 	get_sessions(session_manager, &epollfd, &ev);
 
-	print_list(session_manager);
+	//print_list(session_manager);
 
 
    //main daemon loop
@@ -205,7 +205,7 @@ int main()
 							prepend(session_manager, tfd, session_id, duration);
 
 							
-							print_list(session_manager);
+							//print_list(session_manager);
 							free(receive_msg);
 						}			
 
@@ -269,7 +269,7 @@ int main()
 	        		close(tfd);
 	    		}
 	    		printf("Updated session list:\n");
-	    		print_list(session_manager);
+	    		//print_list(session_manager);
 	    		
 
 
